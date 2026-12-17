@@ -1,11 +1,23 @@
-﻿# Uma interação com Jarvis
+# Como o Jarvis atende um pedido
 
-## Controlar um dispositivo
+## Da chamada ao texto
 
-Em um ambiente com iluminação integrada ao Home Assistant, a pessoa chama o assistente e pede para ligar a luz. O comando combina uma ação e um alvo. A configuração de automação associa esse pedido ao dispositivo que deve recebê-lo.
+O microfone alimenta a detecção de “Hey Jarvis”. Depois da ativação, a captura separa a fala em trechos. O faster-whisper transcreve cada trecho em português na CPU. Filas de áudio permitem que o microfone continue sendo processado enquanto outra tarefa interpreta a fala.
 
-## Continuar uma conversa
+## Um comando doméstico
 
-Uma pergunta como “O que é uma estrela?” segue o fluxo de conversa. Ao ouvir a resposta, a pessoa pode perguntar “E como ela se forma?”. O histórico recente fornece contexto para interpretar a segunda pergunta.
+Ao ouvir “ligar a luz da sala”, o assistente normaliza o texto, reconhece sinônimos e procura três informações: a ação de ligar, o alvo luz e o cômodo sala. A configuração associa essa combinação a uma automação do Home Assistant. Quando o cômodo não tem uma associação específica, o sistema procura a opção padrão daquele comando.
 
-Esses exemplos ilustram o uso do assistente. Os comandos disponíveis dependem dos dispositivos e serviços configurados.
+O retorno sonoro acompanha o processamento da solicitação. A confirmação do estado físico da lâmpada depende dos dispositivos e sensores da instalação.
+
+## Uma pergunta com continuidade
+
+“O que é uma estrela?” inicia uma conversa. Em seguida, “E como ela se forma?” pode aproveitar o contexto anterior. O serviço de conversa conserva até dez mensagens recentes entre perguntas e respostas e salva esse histórico localmente. A consulta à Groq inclui o contexto usado para gerar a resposta.
+
+## Voz e encerramento
+
+A resposta textual passa pela síntese de voz. O projeto integra ElevenLabs e prevê Piper como alternativa local quando a chamada de síntese lança uma exceção. Um agradecimento curto ou a inatividade encerra a sessão. O detector volta a aguardar a próxima chamada.
+
+## Ambiente de execução
+
+O projeto reúne tarefas de microfone, ativação, captura de fala, interpretação e controle de inatividade. Pode ser iniciado como serviço do systemd no Linux conforme a configuração da instalação. O controle doméstico exige acesso ao Home Assistant e automações associadas aos dispositivos. A conversa depende de acesso à Groq, e o áudio depende de microfone, saída de som e modelos disponíveis.
